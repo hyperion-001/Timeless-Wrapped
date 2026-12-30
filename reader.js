@@ -42,7 +42,7 @@ export async function scan(context, single, signal, progress, send = globalThis.
         const list = await read('/api/characters/chats',{avatar_url,simple:true});
         if (list?.error === true) { unavailable++; continue; }
         if (!Array.isArray(list)) throw Error('Invalid listing');
-        const add = year.beginCard(name);
+        const add = year.beginCard(name,avatar_url);
         for (const {file_id,file_name} of list) {
             if (!safeName(file_id) || file_name !== file_id+'.jsonl') throw Error('Invalid listing');
             if (/\bimported(?:\s*\(\d+\))?$/i.test(file_id)) { imports++; continue; }

@@ -1,4 +1,6 @@
+import { animateFigure } from './motion.js';
 import { showStory, sample } from './viewer.js';
+import { affinity } from './affinity.js';
 import { scan } from './reader.js';
 
 const asset = file => new URL(file, import.meta.url).href;
@@ -8,7 +10,7 @@ function openWrapped() {
     const modal = document.createElement('dialog');
     active = modal;
     modal.setAttribute('aria-label','Timeless Wrapped 2026');
-    modal.style.cssText = 'margin:0!important;padding:0!important;max-width:none!important;max-height:none!important;inset:0!important;width:100vw!important;height:100dvh!important;background:#0b0809!important;border:0!important;border-radius:0!important;color:#fff0d7;';
+    modal.style.cssText = 'margin:0!important;padding:0!important;max-width:none!important;max-height:none!important;inset:0!important;width:100vw!important;height:100dvh!important;background:#06080f!important;border:0!important;border-radius:0!important;color:#ecf0ff;';
     const host=document.createElement('div');
     host.style.cssText='height:100%;width:100%;';
     const shadow=host.attachShadow({mode:'closed'});
@@ -34,7 +36,8 @@ function openWrapped() {
     function view(stats){
         if(!modal.open) return;
         mount.replaceChildren();
-        showStory(mount,stats,close,asset('assets/plates.webp'));
+        showStory(mount,stats,close,{
+            faces:asset('assets/faces.webp')},controller.signal);
     }
     modal.addEventListener('keydown',e=>e.stopPropagation());
     const gate=document.createElement('section');
@@ -58,7 +61,15 @@ function openWrapped() {
         try {
             const result=await scan(globalThis.SillyTavern.getContext(),single,controller.signal,
                 (card,total,n)=>{status.textContent='Character '+card+' of '+total+' · '+n+' files read';});
-            if(result.replies) return view(result);
+            if(result.replies) {
+                if(!single && result.ranked.length>=3) {
+                    try {
+                        const catalog=await fetch(asset('registry.json'),{mode:'same-origin',redirect:'error',signal:controller.signal});
+                        if(catalog.ok) result.taste=affinity(result.ranked,await catalog.json());
+                    } catch { /* Missing registry never blocks a recap. */ }
+                }
+                return view(result);
+            }
             gate.replaceChildren();
             add('h1','','No dated replies');
             add('p','','No eligible 2026 replies found across '+result.files+' files. '+result.unavailable+' card folders unavailable. '+result.ambiguous+' unclear dates. Try a different character or check the device date.');
@@ -70,16 +81,20 @@ function openWrapped() {
         }
         exit().focus();
     }
-    add('div','kicker','Timeless Tavern   /   2026');
+    const figure=add('div','gateFigure','');
+    animateFigure(figure,0,matchMedia('(prefers-reduced-motion: reduce)').matches);
+    add('div','tag','Timeless Tavern   /   2026');
     add('h1','','Timeless Wrapped');
-    add('button','action','View fictional demo',()=>view(sample));
-    add('p','','A personal scan loads full one-to-one chats from this Tavern into your browser, one at a time. It counts your saved replies in device time. No groups, outside services or automatic sharing.');
-    add('p','','Use a private device. Stay signed in to the same account until you close this window.');
+    add('p','','I remember who kept you up. Do you?');
+
+
     const context=globalThis.SillyTavern.getContext();
-    if(!context.groupId && context.characters?.[context.characterId]?.avatar)
-        add('button','action','Scan current character',()=>start(true));
     add('button','action','Scan all my characters',()=>start(false));
+    if(!context.groupId && context.characters?.[context.characterId]?.avatar)
+        add('button','action alt','Scan current character',()=>start(true));
+    add('button','back','View fictional demo',()=>view(sample));
     exit();
+    add('small','','Reads solo chats in this browser. Nothing posts automatically.');
 }
 function install() {
     const parent=document.getElementById('extensions_settings');
@@ -89,7 +104,7 @@ function install() {
     button.className='menu_button menu_button_icon interactable';
     button.id='tt-wrapped-launch';
     button.style.width='100%';
-    button.textContent='✦  Timeless Wrapped · 2026';
+    button.textContent='Timeless Wrapped · 2026';
     button.onclick=openWrapped;
     parent.append(button);
 }

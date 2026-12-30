@@ -16,9 +16,9 @@ export function createYear({ zone = Intl.DateTimeFormat().resolvedOptions().time
     });
     const dates = new Set(), hours = Array(24).fill(0), months = Array(12).fill(0), ranking = [];
     let replies = 0, words = 0, longest = 0, ambiguous = 0, copies = 0;
-    function beginCard(label) {
+    function beginCard(label, avatar) {
         const seen = new Set(), days = new Set();
-        const card = { name: String(label || 'Untitled').slice(0,80), days:0 };
+        const card = { ...(avatar && {avatar}), name: String(label || 'Untitled').slice(0,80), days:0 };
         ranking.push(card);
         return function add(rows) {
             for (const row of rows) {

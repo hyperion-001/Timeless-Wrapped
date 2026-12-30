@@ -4,3 +4,7 @@ dist/
 *.jsonl
 .env*
 *.log
+__pycache__/
+*.pyc
+*.pending.json
+*.private.json
