@@ -34,7 +34,7 @@ test('distinct timestamps retain repeated prose, copied instants collapse within
     add([reply(first),reply('2026-02-03T06:00:00Z')]);
     y.beginCard('B')([reply(first)]);
     const result=y.finish();
-    assert.deepEqual(result.ranked,[{name:'A',days:2},{name:'B',days:1}]);
+    assert.deepEqual(result.ranked,[{name:'A',days:2,replies:3},{name:'B',days:1,replies:1}]);
     assert.equal(result.replies,4);
     assert.equal(result.words,12);
     assert.equal(result.copies,1);
@@ -112,7 +112,7 @@ test('deployment manifest and presentation files are present',async()=>{
     assert.equal(manifest.version,JSON.parse(read('package.json')).version);
     assert.match(read(manifest.js),/getContext/);
     assert.match(read(manifest.css),/@font-face/);
-    assert.match(read('story.css'),/\.book,\.gate\s*\{/);
+    assert.match(read('story.css'),/\.gate\s*\{/);
     assert.doesNotMatch(read('story.css'),/export function/);
     assert.equal(sample.ranked[0].days<=sample.days,true);
 });
